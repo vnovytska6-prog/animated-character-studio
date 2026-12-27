@@ -1,11 +1,13 @@
 import express from 'express';
 import mongoose from 'mongoose';
 import 'dotenv/config';
+import projectRoutes from './routes/projectRoutes.js';
 
 const app = express();
 const PORT = 8080;
 
 app.use(express.json());
+app.use('/api/projects', projectRoutes);
 
 app.get('/', (req, res) => {
   res.json({
