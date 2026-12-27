@@ -1,5 +1,25 @@
 import mongoose from 'mongoose';
 
+const characterSchema = new mongoose.Schema({
+  characterId: Number,
+  name: String,
+  description: String,
+  imageUrl: String
+}, { _id: false });
+
+const sceneSchema = new mongoose.Schema({
+  sceneId: Number,
+  sceneNumber: Number,
+  description: String,
+  status: {
+  type: String,
+  enum: ['planning', 'in progress', 'completed'],
+  default: 'planning'
+},
+  videoUrl: String,
+  characters: [characterSchema]
+}, { _id: false });
+
 const projectSchema = new mongoose.Schema({
   _id: Number,
   title: {
@@ -8,7 +28,8 @@ const projectSchema = new mongoose.Schema({
   },
   description: String,
   status: String,
-  videoUrl: String
+  videoUrl: String,
+  scenes: [sceneSchema]
 });
 
 const Project = mongoose.model('Project', projectSchema, 'projects');
