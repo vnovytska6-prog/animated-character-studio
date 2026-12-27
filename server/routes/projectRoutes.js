@@ -62,4 +62,71 @@ router.post('/', async (req, res) => {
   }
 });
 
+// PUT update an existing animation project
+router.put('/:id', async (req, res) => {
+  try {
+    const projectId = Number(req.params.id);
+
+    if (!Number.isInteger(projectId)) {
+      return res.status(400).json({
+        message: 'Invalid project ID'
+      });
+    }
+    const updates = { ...req.body };
+
+    // Do not allow the project id be changed
+    delete updates._id;
+    const project = await Project.findByIdAndUpdate(
+      projectId,
+      { $set: updates },
+      {
+        new: true,
+        runValidators: true
+      }
+    );
+
+    if (!project) {
+      return res.status(404).json({
+        message: 'Project not found'
+      });}
+
+    res.status(200).json(project);
+  } catch (error) {
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({
+        message: error.message
+      });}
+
+    res.status(500).json({
+      message: 'Failed to update project'
+    });}
+});
+
+// DELETE remove animation project
+router.delete('/:id', async (req, res) => {
+  try {
+    const projectId = Number(req.params.id);
+
+    if (!Number.isInteger(projectId)) {
+      return res.status(400).json({
+        message: 'Invalid project ID'
+      });}
+
+    const project = await Project.findByIdAndDelete(projectId);
+
+    if (!project) {
+      return res.status(404).json({
+        message: 'Project not found'
+      }); }
+
+    res.status(200).json({
+      message: 'Project deleted successfully'
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: 'Failed to delete project'
+    }); }
+});
+
+
 export default router;
