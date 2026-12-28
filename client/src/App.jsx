@@ -1,11 +1,10 @@
-
 import { useQuery } from '@tanstack/react-query';
 import { getProjects } from './api/projectsApi';
+import ProjectCard from './components/ProjectCard';
 import {
   Container,
   Typography,
-  Box,
-  Paper
+  Box
 } from '@mui/material';
 
 function App() {
@@ -66,38 +65,26 @@ function App() {
       )}
 
       {!isPending && !isError && (
-        <Box sx={{ display: 'grid', gap: 2 }}>
-          {projects.map((project) => (
-            <Paper
-              key={project._id}
-              elevation={2}
-              sx={{
-                p: 3,
-                borderRadius: 2
-              }}
-            >
-              <Typography
-                variant="h6"
-                sx={{ color: '#7b1fa2' }}
-              >
-                {project.title}
-              </Typography>
-
-              <Typography>
-                {project.description}
-              </Typography>
-
-              <Typography
-                variant="body2"
-                sx={{ mt: 1, color: 'text.secondary' }}
-              >
-                Status: {project.status}
-              </Typography>
-            </Paper>
-          ))}
-        </Box>
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: {
+          xs: '1fr',
+          sm: 'repeat(2, 1fr)',
+          md: 'repeat(3, 1fr)'
+        },
+        gap: 3,
+        mt: 2,
+        alignItems: 'stretch'
+        }}>
+      {projects.map((project) => (
+      <ProjectCard
+      key={project._id}
+      project={project}
+      />  
+      ))}
+      </Box>
       )}
-
     </Container>
   );
 }
