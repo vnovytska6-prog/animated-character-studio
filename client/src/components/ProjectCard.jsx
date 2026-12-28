@@ -1,4 +1,5 @@
 import { Paper, Typography, Chip, Stack } from '@mui/material';
+import { Link } from 'react-router';
 
 const statusColors = {
   planning: 'default',
@@ -21,10 +22,17 @@ const ProjectCard = ({ project }) => {
     >
       <Stack spacing={2} alignItems="center">
         <Typography
-          variant="h6"
-          sx={{ color: '#7b1fa2', fontWeight: 'bold' }}
-        >
-          {project.title}
+         variant="h6"
+         component={Link}
+         to={`/projects/${project._id}`}
+         sx={{
+          color: '#7b1fa2',
+          fontWeight: 'bold',
+          textDecoration: 'none',
+          '&:hover': {
+          textDecoration: 'underline'
+           }  }} >
+         {project.title}
         </Typography>
 
         <Typography variant="body2">

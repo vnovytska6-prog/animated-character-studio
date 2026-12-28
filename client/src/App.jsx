@@ -1,13 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { getProjects } from './api/projectsApi';
 import ProjectCard from './components/ProjectCard';
+import { Routes, Route } from 'react-router';
+import ProjectDetails from './pages/ProjectDetails';
 import {
   Container,
   Typography,
   Box
 } from '@mui/material';
 
-function App() {
+function ProjectsHome() {
   const {
     data: projects = [],
     isPending,
@@ -86,6 +88,15 @@ function App() {
       </Box>
       )}
     </Container>
+  );
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<ProjectsHome />} />
+      <Route path="/projects/:id" element={<ProjectDetails />} />
+    </Routes>
   );
 }
 
