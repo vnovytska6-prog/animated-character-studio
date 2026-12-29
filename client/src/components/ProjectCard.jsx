@@ -1,4 +1,4 @@
-import { Paper, Typography, Chip, Stack } from '@mui/material';
+import { Paper, Typography, Chip, Stack, Box, Button } from '@mui/material';
 import { Link } from 'react-router';
 
 const statusColors = {
@@ -7,7 +7,7 @@ const statusColors = {
   completed: 'success'
 };
 
-const ProjectCard = ({ project }) => {
+const ProjectCard = ({ project, onDelete, deleting }) => {
   return (
     <Paper
       elevation={2}
@@ -45,6 +45,18 @@ const ProjectCard = ({ project }) => {
           size="small"
           sx={{ width: 'fit-content', minWidth: 100 }}
         />
+
+        <Button
+        variant="outlined"
+        color="error"
+        size="small"
+        disabled={deleting}
+        onClick={() => {
+        if (window.confirm(`Delete "${project.title}"?`)) { onDelete(project._id); }
+        }} >
+        Delete
+       </Button>
+       
       </Stack>
     </Paper>
   );

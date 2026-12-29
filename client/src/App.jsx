@@ -1,15 +1,12 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient} from '@tanstack/react-query';
 import { getProjects } from './api/projectsApi';
 import ProjectCard from './components/ProjectCard';
 import { Routes, Route } from 'react-router';
 import ProjectDetails from './pages/ProjectDetails';
 import ProjectForm from './components/ProjectForm';
+import { deleteProject } from './api/projectsApi';
 
-import {
-  Container,
-  Typography,
-  Box
-} from '@mui/material';
+import { Container, Typography, Box } from '@mui/material';
 
 function ProjectsHome() {
   const {
@@ -20,6 +17,17 @@ function ProjectsHome() {
     queryKey: ['projects'],
     queryFn: getProjects
   });
+
+  const queryClient = useQueryClient();
+
+  const deleteMutation = useMutation({
+  mutationFn: deleteProject,
+  onSuccess: () => {
+    queryClient.invalidateQueries({
+      queryKey: ['projects']
+    });
+  }
+});
 
   return (
     <Container maxWidth="lg">
@@ -60,6 +68,10 @@ function ProjectsHome() {
       >
         Animation Projects
       </Typography>
+      {deleteMutation.isError && (
+      <Typography color="error" sx={{ mb: 2 }}>
+      {deleteMutation.error.message}
+      </Typography> )}
 
       {isPending && (
         <Typography>Loading projects...</Typography>
@@ -86,9 +98,13 @@ function ProjectsHome() {
         }}>
       {projects.map((project) => (
       <ProjectCard
-      key={project._id}
-      project={project}
-      />  
+       key={project._id}
+       project={project}
+       onDelete={(id) => deleteMutation.mutate(id)}
+       deleting={
+       deleteMutation.isPending &&
+       deleteMutation.variables === project._id }
+      />
       ))}
       </Box>
       )}

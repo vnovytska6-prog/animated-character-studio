@@ -37,3 +37,18 @@ export const createProject = async (data) => {
 
   return result;
 };
+
+export const deleteProject = async (id) => {
+  const response = await fetch(
+    `http://localhost:8080/api/projects/${id}`,
+    {
+      method: 'DELETE'
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error('Failed to delete project');
+  }
+
+  return response.json();
+};
