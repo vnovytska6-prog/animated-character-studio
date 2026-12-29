@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import 'dotenv/config';
 import projectRoutes from './routes/projectRoutes.js';
 import cors from 'cors';
+import userRoutes from './routes/userRoutes.js';
 
 const app = express();
 const PORT = 8080;
@@ -11,6 +12,7 @@ app.use(cors({
   origin: 'http://localhost:5173'  }));
 
 app.use(express.json());
+app.use('/api/users', userRoutes);
 app.use('/api/projects', projectRoutes);
 
 app.get('/', (req, res) => {
