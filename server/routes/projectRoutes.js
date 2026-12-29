@@ -1,5 +1,6 @@
 import express from 'express';
 import Project from '../models/projectModel.js';
+import Counter from '../models/counterModel.js';
 
 const router = express.Router();
 
@@ -38,11 +39,32 @@ router.get('/:id', async (req, res) => {
 // POST create new animation project
 router.post('/', async (req, res) => {
   try {
-    const project = new Project(req.body);
+    const lastProject = await Project.findOne()
+  .sort({ _id: -1 })
+  .select('_id')
+  .lean();
 
-    await project.save();
+await Counter.updateOne(
+  { _id: 'projects' },
+  { $max: { seq: lastProject?._id ?? 0 } },
+  { upsert: true }
+);
 
-    res.status(201).json(project);
+const counter = await Counter.findByIdAndUpdate(
+  'projects',
+  { $inc: { seq: 1 } },
+  { new: true }
+  );
+
+const project = new Project({
+  _id: counter.seq,
+  title: req.body.title,
+  description: req.body.description,
+  status: req.body.status,
+  scenes: []
+});
+await project.save();
+res.status(201).json(project);
   } catch (error) {
     if (error.name === 'ValidationError') {
       return res.status(400).json({

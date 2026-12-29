@@ -3,6 +3,8 @@ import { getProjects } from './api/projectsApi';
 import ProjectCard from './components/ProjectCard';
 import { Routes, Route } from 'react-router';
 import ProjectDetails from './pages/ProjectDetails';
+import ProjectForm from './components/ProjectForm';
+
 import {
   Container,
   Typography,
@@ -47,6 +49,9 @@ function ProjectsHome() {
           Manage your animation projects, scenes and characters.
         </Typography>
       </Box>
+
+      {/* Create Project Form */}
+      <ProjectForm />
 
       {/* Projects section */}
       <Typography

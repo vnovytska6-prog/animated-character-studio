@@ -19,3 +19,21 @@ export const getProjectById = async (id) => {
 
   return response.json();
 };
+
+export const createProject = async (data) => {
+  const response = await fetch('http://localhost:8080/api/projects', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(data)
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || 'Failed to create project');
+  }
+
+  return result;
+};
