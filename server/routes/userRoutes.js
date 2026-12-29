@@ -1,10 +1,11 @@
 import express from 'express';
 import jwt from 'jsonwebtoken';
 import User from '../models/userModel.js';
+import authMiddleware from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
-// REGISTER - create a new user
+// REGISTER create a new user
 router.post('/register', async (req, res) => {
   try {
     const { username, password } = req.body;
@@ -52,7 +53,7 @@ router.post('/register', async (req, res) => {
   }
 });
 
-// LOGIN - authenticate user
+// LOGIN authenticate user
 router.post('/login', async (req, res) => {
   try {
     const { username, password } = req.body;
@@ -92,4 +93,11 @@ router.post('/login', async (req, res) => {
   }
 });
 
+// GET current authenticated user
+router.get('/me', authMiddleware, (req, res) => {
+  res.status(200).json({
+    userId: req.user.userId,
+    username: req.user.username
+  });
+});
 export default router;
