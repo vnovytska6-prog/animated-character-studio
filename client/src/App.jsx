@@ -9,6 +9,8 @@ import { useState } from 'react';
 import { updateProject } from './api/projectsApi';
 import EditProjectDialog from './components/EditProjectDialog';
 import { Container, Typography, Box } from '@mui/material';
+import Login from './pages/Login';
+import Signup from './pages/Signup';
 
 function ProjectsHome() {
   const {
@@ -137,6 +139,8 @@ function App() {
     <Routes>
       <Route path="/" element={<ProjectsHome />} />
       <Route path="/projects/:id" element={<ProjectDetails />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
     </Routes>
   );
 }
