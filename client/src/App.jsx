@@ -5,7 +5,9 @@ import { Routes, Route } from 'react-router';
 import ProjectDetails from './pages/ProjectDetails';
 import ProjectForm from './components/ProjectForm';
 import { deleteProject } from './api/projectsApi';
-
+import { useState } from 'react';
+import { updateProject } from './api/projectsApi';
+import EditProjectDialog from './components/EditProjectDialog';
 import { Container, Typography, Box } from '@mui/material';
 
 function ProjectsHome() {
@@ -27,6 +29,14 @@ function ProjectsHome() {
       queryKey: ['projects']
     });
   }
+});
+
+ const [selectedProject, setSelectedProject] = useState(null);
+ const editMutation = useMutation({
+  mutationFn: ({ id, data }) => updateProject(id, data),
+  onSuccess: () => {
+    queryClient.invalidateQueries({ queryKey: ['projects'] });
+    setSelectedProject(null); }
 });
 
   return (
@@ -97,17 +107,27 @@ function ProjectsHome() {
         alignItems: 'stretch'
         }}>
       {projects.map((project) => (
+      
       <ProjectCard
        key={project._id}
        project={project}
        onDelete={(id) => deleteMutation.mutate(id)}
        deleting={
        deleteMutation.isPending &&
-       deleteMutation.variables === project._id }
-      />
+       deleteMutation.variables === project._id } 
+       onEdit={() => { editMutation.reset(); 
+        setSelectedProject(project); }}/>
       ))}
       </Box>
       )}
+      <EditProjectDialog
+      project={selectedProject}
+      open={Boolean(selectedProject)}
+      onClose={() => setSelectedProject(null)}
+      onSave={(id, data) => editMutation.mutate({ id, data })}
+      saving={editMutation.isPending}
+      error={editMutation.isError ? editMutation.error : null}
+      />
     </Container>
   );
 }

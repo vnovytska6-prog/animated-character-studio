@@ -52,3 +52,24 @@ export const deleteProject = async (id) => {
 
   return response.json();
 };
+
+export const updateProject = async (id, data) => {
+  const response = await fetch(
+    `http://localhost:8080/api/projects/${id}`,
+    {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(data)
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || 'Failed to update project');
+  }
+
+  return result;
+};

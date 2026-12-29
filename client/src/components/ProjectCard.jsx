@@ -7,7 +7,7 @@ const statusColors = {
   completed: 'success'
 };
 
-const ProjectCard = ({ project, onDelete, deleting }) => {
+const ProjectCard = ({ project, onDelete, deleting, onEdit }) => {
   return (
     <Paper
       elevation={2}
@@ -48,6 +48,14 @@ const ProjectCard = ({ project, onDelete, deleting }) => {
 
         <Button
         variant="outlined"
+        size="small"
+        onClick={onEdit}
+        sx={{ color: '#7b1fa2', borderColor: '#7b1fa2' }}>
+        Edit
+        </Button>
+        
+        <Button
+        variant="outlined"
         color="error"
         size="small"
         disabled={deleting}
@@ -56,7 +64,7 @@ const ProjectCard = ({ project, onDelete, deleting }) => {
         }} >
         Delete
        </Button>
-       
+
       </Stack>
     </Paper>
   );
