@@ -22,6 +22,8 @@ const sceneSchema = new mongoose.Schema({
 
 const projectSchema = new mongoose.Schema({
   _id: Number,
+  userId: { type: mongoose.Schema.Types.ObjectId,
+  ref: 'User' },
   title: {
   type: String,
   required: [true, 'Project title is required'],
