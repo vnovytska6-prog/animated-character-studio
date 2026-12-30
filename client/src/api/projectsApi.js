@@ -1,5 +1,20 @@
+const API_URL = 'http://localhost:8080/api/projects';
+
+const authFetch = (url, options = {}) => {
+  const token = localStorage.getItem('token');
+
+  return fetch(url, {
+    ...options,
+    headers: {
+      ...options.headers,
+      ...(token ? { Authorization: `Bearer ${token}` } : {})
+    }
+  });
+};
+
+
 export const getProjects = async () => {
-  const response = await fetch('http://localhost:8080/api/projects');
+  const response = await authFetch(API_URL);
 
   if (!response.ok) {
     throw new Error('Failed to load animation projects');
@@ -8,10 +23,9 @@ export const getProjects = async () => {
   return response.json();
 };
 
+
 export const getProjectById = async (id) => {
-  const response = await fetch(
-    `http://localhost:8080/api/projects/${id}`
-  );
+  const response = await authFetch(`${API_URL}/${id}`);
 
   if (!response.ok) {
     throw new Error('Failed to load project details');
@@ -20,8 +34,9 @@ export const getProjectById = async (id) => {
   return response.json();
 };
 
+
 export const createProject = async (data) => {
-  const response = await fetch('http://localhost:8080/api/projects', {
+  const response = await authFetch(API_URL, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
@@ -38,13 +53,11 @@ export const createProject = async (data) => {
   return result;
 };
 
+
 export const deleteProject = async (id) => {
-  const response = await fetch(
-    `http://localhost:8080/api/projects/${id}`,
-    {
-      method: 'DELETE'
-    }
-  );
+  const response = await authFetch(`${API_URL}/${id}`, {
+    method: 'DELETE'
+  });
 
   if (!response.ok) {
     throw new Error('Failed to delete project');
@@ -53,17 +66,15 @@ export const deleteProject = async (id) => {
   return response.json();
 };
 
+
 export const updateProject = async (id, data) => {
-  const response = await fetch(
-    `http://localhost:8080/api/projects/${id}`,
-    {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(data)
-    }
-  );
+  const response = await authFetch(`${API_URL}/${id}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(data)
+  });
 
   const result = await response.json();
 
