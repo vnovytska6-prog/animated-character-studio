@@ -84,3 +84,24 @@ export const updateProject = async (id, data) => {
 
   return result;
 };
+
+// adding new scene to a project
+export const addScene = async (projectId, sceneData) => {
+  const response = await authFetch(
+    `${API_URL}/${projectId}/scenes`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(sceneData)
+    }
+  );
+
+  const result = await response.json();
+  if (!response.ok) {
+    throw new Error(result.message || 'Failed to add scene');
+  }
+
+  return result;
+};

@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { useParams, Link } from 'react-router';
-import { useQuery } from '@tanstack/react-query';
-import { getProjectById } from '../api/projectsApi';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+
 import {
   Container,
   Typography,
@@ -11,8 +12,14 @@ import {
   Divider
 } from '@mui/material';
 
+import { getProjectById, addScene } from '../api/projectsApi';
+import SceneFormDialog from '../components/SceneFormDialog';
+
 const ProjectDetails = () => {
   const { id } = useParams();
+
+  const [sceneDialogOpen, setSceneDialogOpen] = useState(false);
+  const queryClient = useQueryClient();
 
   const {
     data: project,
@@ -21,6 +28,18 @@ const ProjectDetails = () => {
   } = useQuery({
     queryKey: ['project', id],
     queryFn: () => getProjectById(id)
+  });
+
+  const sceneMutation = useMutation({
+    mutationFn: (sceneData) => addScene(id, sceneData),
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['project', id]
+      });
+
+      setSceneDialogOpen(false);
+    }
   });
 
   if (isPending) {
@@ -60,6 +79,21 @@ const ProjectDetails = () => {
           Scenes
         </Typography>
 
+        <Button
+          variant="contained"
+          onClick={() => {
+            sceneMutation.reset();
+            setSceneDialogOpen(true);
+          }}
+          sx={{
+            bgcolor: '#7b1fa2',
+            mb: 3,
+            '&:hover': { bgcolor: '#6a1b9a' }
+          }}
+        >
+          + Add Scene
+        </Button>
+
         {(!project.scenes || project.scenes.length === 0) && (
           <Typography>No scenes added yet.</Typography>
         )}
@@ -96,6 +130,7 @@ const ProjectDetails = () => {
                   <Typography fontWeight="bold">
                     {character.name}
                   </Typography>
+
                   <Typography variant="body2">
                     {character.description}
                   </Typography>
@@ -109,6 +144,14 @@ const ProjectDetails = () => {
           </Box>
         ))}
       </Paper>
+
+      <SceneFormDialog
+        open={sceneDialogOpen}
+        onClose={() => setSceneDialogOpen(false)}
+        onSave={(sceneData) => sceneMutation.mutate(sceneData)}
+        saving={sceneMutation.isPending}
+        error={sceneMutation.isError ? sceneMutation.error : null}
+      />
     </Container>
   );
 };

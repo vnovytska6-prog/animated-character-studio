@@ -197,4 +197,74 @@ router.delete('/:id', async (req, res) => {
   }
 });
 
+// POST - Add a new scene to a project
+router.post('/:id/scenes', async (req, res) => {
+  try {
+    const projectId = Number(req.params.id);
+    const { description, status } = req.body;
+
+    if (!Number.isInteger(projectId)) {
+      return res.status(400).json({
+        message: 'Invalid project ID'
+      });
+    }
+
+    if (!description || !description.trim()) {
+      return res.status(400).json({
+        message: 'Scene description is required'
+      });
+    }
+
+    const sceneStatus = status || 'planned';
+
+    if (!['planned', 'ready'].includes(sceneStatus)) {
+      return res.status(400).json({
+        message: 'Invalid scene status'
+      });
+    }
+
+    // Find only a project belonging to the logged-in user
+    const project = await Project.findOne({
+      _id: projectId,
+      userId: req.user.userId
+    });
+
+    if (!project) {
+      return res.status(404).json({
+        message: 'Project not found'
+      });
+    }
+
+    // Calculate the next scene ID and scene number
+    const scenes = project.scenes || [];
+
+    const nextSceneId =
+      Math.max(0, ...scenes.map(scene => scene.sceneId || 0)) + 1;
+
+    const nextSceneNumber =
+      Math.max(0, ...scenes.map(scene => scene.sceneNumber || 0)) + 1;
+
+    const newScene = {
+      sceneId: nextSceneId,
+      sceneNumber: nextSceneNumber,
+      description: description.trim(),
+      status: sceneStatus,
+      characters: []
+    };
+
+    project.scenes.push(newScene);
+    await project.save();
+    res.status(201).json(project);
+  } catch (error) {
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({
+        message: error.message
+      });
+    }
+
+    res.status(500).json({
+      message: 'Failed to add scene'
+    }); }
+});
+
 export default router;

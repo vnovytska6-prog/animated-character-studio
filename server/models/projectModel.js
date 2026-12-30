@@ -13,7 +13,7 @@ const sceneSchema = new mongoose.Schema({
   description: String,
   status: {
   type: String,
-  enum: ['planning', 'in progress', 'completed'],
+  enum: ['planned', 'ready'],
   default: 'planning'
 },
   videoUrl: String,
