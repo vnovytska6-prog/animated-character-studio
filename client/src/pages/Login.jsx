@@ -1,21 +1,13 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router';
-import {
-  Container,
-  Paper,
-  Typography,
-  TextField,
-  Button,
-  Stack,
-  Alert
-} from '@mui/material';
-
+import { Container, Paper, Typography, TextField, Button, Stack, Alert } from '@mui/material';
 import { useAuth } from '../contexts/AuthContext';
+import { useQueryClient } from '@tanstack/react-query';
 
 const Login = () => {
   const navigate = useNavigate();
   const { loginUser } = useAuth();
-
+  const queryClient = useQueryClient();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -27,8 +19,9 @@ const Login = () => {
     setLoading(true);
 
     try {
-      await loginUser(username, password);
-      navigate('/');
+    await loginUser(username, password);
+       queryClient.clear();
+       navigate('/');
     } catch (err) {
       setError(err.message);
     } finally {
