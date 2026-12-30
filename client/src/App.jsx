@@ -11,6 +11,7 @@ import EditProjectDialog from './components/EditProjectDialog';
 import { Container, Typography, Box } from '@mui/material';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
+import Header from './components/Header';
 
 function ProjectsHome() {
   const {
@@ -136,12 +137,16 @@ function ProjectsHome() {
 
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<ProjectsHome />} />
-      <Route path="/projects/:id" element={<ProjectDetails />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/signup" element={<Signup />} />
-    </Routes>
+    <>
+      <Header />
+
+      <Routes>
+        <Route path="/" element={<ProjectsHome />} />
+        <Route path="/projects/:id" element={<ProjectDetails />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+      </Routes>
+    </>
   );
 }
 
