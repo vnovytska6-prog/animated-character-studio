@@ -332,4 +332,45 @@ router.post('/:id/scenes', async (req, res) => {
       message: 'Failed to update scene'
     }); } });
 
+    // Removing scene from project
+  router.delete('/:id/scenes/:sceneId', async (req, res) => {
+  try {
+    const projectId = Number(req.params.id);
+    const sceneId = Number(req.params.sceneId);
+
+    if (!Number.isInteger(projectId) || !Number.isInteger(sceneId)) {
+      return res.status(400).json({
+        message: 'Invalid project or scene ID'
+      }); }
+
+    // Only find project belonging to logged-in user
+    const project = await Project.findOne({
+      _id: projectId,
+      userId: req.user.userId });
+
+    if (!project) {
+      return res.status(404).json({
+        message: 'Project not found'
+      }); }
+
+    const sceneIndex = project.scenes.findIndex(
+      (scene) => scene.sceneId === sceneId
+    );
+
+    if (sceneIndex === -1) {
+      return res.status(404).json({
+        message: 'Scene not found'
+      }); }
+
+    // Remove scene from array
+    project.scenes.splice(sceneIndex, 1);
+    await project.save();
+    res.status(200).json({
+      message: 'Scene deleted successfully'
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: 'Failed to delete scene'
+    }); } });
+    
 export default router;

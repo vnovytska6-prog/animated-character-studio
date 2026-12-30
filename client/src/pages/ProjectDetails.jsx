@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useParams, Link } from 'react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Container, Typography, Paper, Box, Chip, Button, Divider } from '@mui/material';
-import { getProjectById, addScene, updateScene } from '../api/projectsApi';
+import { getProjectById, addScene, updateScene, deleteScene } from '../api/projectsApi';
 import SceneFormDialog from '../components/SceneFormDialog';
 import EditSceneDialog from '../components/EditSceneDialog';
 
@@ -46,6 +46,14 @@ const ProjectDetails = () => {
     setSelectedScene(null);
   } });
 
+  const deleteSceneMutation = useMutation({
+  mutationFn: (sceneId) => deleteScene(id, sceneId),
+
+  onSuccess: () => {
+    queryClient.invalidateQueries({
+      queryKey: ['project', id]
+    }); } });
+
   if (isPending) {
     return <Typography>Loading project...</Typography>;
   }
@@ -82,6 +90,12 @@ const ProjectDetails = () => {
         <Typography variant="h5" sx={{ mb: 2 }}>
           Scenes
         </Typography>
+
+        {deleteSceneMutation.isError && (
+        <Typography color="error" sx={{ mb: 2 }}>
+        {deleteSceneMutation.error.message}
+        </Typography>
+        )}
 
         <Button
           variant="contained"
@@ -126,6 +140,19 @@ const ProjectDetails = () => {
             borderColor: '#7b1fa2' }} >
              Edit Scene
            </Button>
+
+           <Button
+           size="small"
+           variant="outlined"
+           color="error"
+           disabled={deleteSceneMutation.isPending}
+           onClick={() => {
+            if (window.confirm(`Delete Scene ${scene.sceneNumber}?`)) {
+            deleteSceneMutation.mutate(scene.sceneId);
+           } }}
+           sx={{ ml: 1, mb: 2 }} >
+            Delete Scene
+          </Button>
 
             <Typography>{scene.description}</Typography>
 

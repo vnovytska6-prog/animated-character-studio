@@ -124,3 +124,14 @@ export const updateScene = async (projectId, sceneId, data) => {
   return result;
 };
 
+// deleting scene
+export const deleteScene = async (projectId, sceneId) => {
+  const response = await authFetch(
+    `${API_URL}/${projectId}/scenes/${sceneId}`,
+    { method: 'DELETE' } );
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || 'Failed to delete scene'); }
+  return result;
+};
