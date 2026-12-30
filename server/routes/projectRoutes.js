@@ -372,5 +372,71 @@ router.post('/:id/scenes', async (req, res) => {
     res.status(500).json({
       message: 'Failed to delete scene'
     }); } });
-    
+
+    // POST - Add a character to a scene
+  router.post('/:id/scenes/:sceneId/characters', async (req, res) => {
+  try {
+    const projectId = Number(req.params.id);
+    const sceneId = Number(req.params.sceneId);
+    const { name, description, imageUrl } = req.body;
+    if (!Number.isInteger(projectId) || !Number.isInteger(sceneId)) {
+      return res.status(400).json({
+        message: 'Invalid project or scene ID'
+      }); }
+
+    if (typeof name !== 'string' || !name.trim()) {
+      return res.status(400).json({
+        message: 'Character name is required'
+      }); }
+
+    // Only the owner can change this project
+    const project = await Project.findOne({
+      _id: projectId,
+      userId: req.user.userId
+    });
+
+    if (!project) {
+      return res.status(404).json({
+        message: 'Project not found'
+      }); }
+
+    const scene = project.scenes.find(
+      (item) => item.sceneId === sceneId
+    );
+
+    if (!scene) {
+      return res.status(404).json({
+        message: 'Scene not found'
+      });
+    }
+
+    // Find the next character ID in this scene
+    const nextCharacterId =
+      Math.max(
+        0,
+        ...scene.characters.map(
+          (character) => character.characterId || 0
+        )
+      ) + 1;
+
+    scene.characters.push({
+      characterId: nextCharacterId,
+      name: name.trim(),
+      description: description || '',
+      imageUrl: imageUrl || ''
+    });
+
+    await project.save();
+
+    res.status(201).json(project);
+  } catch (error) {
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({
+        message: error.message
+      });  }
+
+    res.status(500).json({
+      message: 'Failed to add character'
+    });  } });
+
 export default router;

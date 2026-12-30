@@ -2,15 +2,17 @@ import { useState } from 'react';
 import { useParams, Link } from 'react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Container, Typography, Paper, Box, Chip, Button, Divider } from '@mui/material';
-import { getProjectById, addScene, updateScene, deleteScene } from '../api/projectsApi';
+import { getProjectById, addScene, updateScene, deleteScene, addCharacter } from '../api/projectsApi';
 import SceneFormDialog from '../components/SceneFormDialog';
 import EditSceneDialog from '../components/EditSceneDialog';
+import CharacterFormDialog from '../components/CharacterFormDialog';
 
 const ProjectDetails = () => {
   const { id } = useParams();
 
   const [sceneDialogOpen, setSceneDialogOpen] = useState(false);
   const [selectedScene, setSelectedScene] = useState(null);
+  const [characterSceneId, setCharacterSceneId] = useState(null);
   const queryClient = useQueryClient();
 
   const {
@@ -53,6 +55,16 @@ const ProjectDetails = () => {
     queryClient.invalidateQueries({
       queryKey: ['project', id]
     }); } });
+
+  const characterMutation = useMutation({
+  mutationFn: ({ sceneId, data }) =>
+    addCharacter(id, sceneId, data),
+  onSuccess: () => {
+    queryClient.invalidateQueries({
+      queryKey: ['project', id]
+    });
+    setCharacterSceneId(null);
+  } });
 
   if (isPending) {
     return <Typography>Loading project...</Typography>;
@@ -166,6 +178,18 @@ const ProjectDetails = () => {
               Characters
             </Typography>
 
+            <Button
+            size="small"
+            variant="outlined"
+            onClick={() => { characterMutation.reset(); setCharacterSceneId(scene.sceneId); }}
+            sx={{
+            mt: 1,
+            mb: 2,
+            color: '#7b1fa2',
+            borderColor: '#7b1fa2' }} >
+            + Add Character
+           </Button>
+
             {scene.characters?.length ? (
               scene.characters.map((character) => (
                 <Box key={character.characterId} sx={{ mt: 1 }}>
@@ -203,6 +227,17 @@ const ProjectDetails = () => {
        saving={editSceneMutation.isPending}
        error={ editSceneMutation.isError
         ? editSceneMutation.error
+        : null } />
+      <CharacterFormDialog
+       open={characterSceneId !== null}
+       onClose={() => setCharacterSceneId(null)}
+       onSave={(data) =>
+        characterMutation.mutate({
+        sceneId: characterSceneId,
+        data }) }
+       saving={characterMutation.isPending}
+       error={ characterMutation.isError
+        ? characterMutation.error
         : null } />
         </Container>
        ); };

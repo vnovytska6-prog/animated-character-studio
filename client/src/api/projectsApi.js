@@ -135,3 +135,20 @@ export const deleteScene = async (projectId, sceneId) => {
     throw new Error(result.message || 'Failed to delete scene'); }
   return result;
 };
+
+// character to a scene
+export const addCharacter = async (projectId, sceneId, data) => {
+  const response = await authFetch(
+    `${API_URL}/${projectId}/scenes/${sceneId}/characters`,
+    { method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(data)
+    } );
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || 'Failed to add character'); }
+  return result;
+};
