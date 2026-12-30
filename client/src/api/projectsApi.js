@@ -105,3 +105,22 @@ export const addScene = async (projectId, sceneData) => {
 
   return result;
 };
+
+// update scene
+export const updateScene = async (projectId, sceneId, data) => {
+  const response = await authFetch(
+    `${API_URL}/${projectId}/scenes/${sceneId}`,
+    { method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(data)
+    } );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || 'Failed to update scene');}
+  return result;
+};
+

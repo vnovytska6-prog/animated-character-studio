@@ -267,4 +267,69 @@ router.post('/:id/scenes', async (req, res) => {
     }); }
 });
 
+// PUT update scene in a project
+  router.put('/:id/scenes/:sceneId', async (req, res) => {
+  try {
+    const projectId = Number(req.params.id);
+    const sceneId = Number(req.params.sceneId);
+
+    if (!Number.isInteger(projectId) || !Number.isInteger(sceneId)) {
+      return res.status(400).json({
+        message: 'Invalid project or scene ID'
+      }); }
+
+    // Only find belonging to logged-in user
+    const project = await Project.findOne({
+      _id: projectId,
+      userId: req.user.userId
+    });
+
+    if (!project) {
+      return res.status(404).json({
+        message: 'Project not found'
+      }); }
+
+    // Find the scene inside the project
+    const scene = project.scenes.find(
+      (item) => item.sceneId === sceneId
+    );
+
+    if (!scene) {
+      return res.status(404).json({
+        message: 'Scene not found'
+      }); }
+
+    // Update description
+    if (req.body.description !== undefined) {
+      if (
+        typeof req.body.description !== 'string' ||
+        !req.body.description.trim()
+      ) {
+        return res.status(400).json({
+          message: 'Scene description is required'
+        });
+      }
+      scene.description = req.body.description.trim(); }
+
+    // Update status if provided
+    if (req.body.status !== undefined) {
+      if (!['planned', 'ready'].includes(req.body.status)) {
+        return res.status(400).json({
+          message: 'Invalid scene status'
+        }); }
+      scene.status = req.body.status; }
+
+    await project.save();
+
+    res.status(200).json(project);
+    } catch (error) {
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({
+        message: error.message
+      }); }
+
+    res.status(500).json({
+      message: 'Failed to update scene'
+    }); } });
+
 export default router;

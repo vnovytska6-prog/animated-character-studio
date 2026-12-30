@@ -1,24 +1,16 @@
 import { useState } from 'react';
 import { useParams, Link } from 'react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-
-import {
-  Container,
-  Typography,
-  Paper,
-  Box,
-  Chip,
-  Button,
-  Divider
-} from '@mui/material';
-
-import { getProjectById, addScene } from '../api/projectsApi';
+import { Container, Typography, Paper, Box, Chip, Button, Divider } from '@mui/material';
+import { getProjectById, addScene, updateScene } from '../api/projectsApi';
 import SceneFormDialog from '../components/SceneFormDialog';
+import EditSceneDialog from '../components/EditSceneDialog';
 
 const ProjectDetails = () => {
   const { id } = useParams();
 
   const [sceneDialogOpen, setSceneDialogOpen] = useState(false);
+  const [selectedScene, setSelectedScene] = useState(null);
   const queryClient = useQueryClient();
 
   const {
@@ -41,6 +33,18 @@ const ProjectDetails = () => {
       setSceneDialogOpen(false);
     }
   });
+
+  const editSceneMutation = useMutation({
+  mutationFn: ({ sceneId, data }) =>
+    updateScene(id, sceneId, data),
+
+  onSuccess: () => {
+    queryClient.invalidateQueries({
+      queryKey: ['project', id]
+    });
+
+    setSelectedScene(null);
+  } });
 
   if (isPending) {
     return <Typography>Loading project...</Typography>;
@@ -112,6 +116,17 @@ const ProjectDetails = () => {
               Scene {scene.sceneNumber}
             </Typography>
 
+            <Button size="small"
+            variant="outlined"
+            onClick={() => { editSceneMutation.reset(); setSelectedScene(scene); }}
+            sx={{
+            mt: 1,
+            mb: 2,
+            color: '#7b1fa2',
+            borderColor: '#7b1fa2' }} >
+             Edit Scene
+           </Button>
+
             <Typography>{scene.description}</Typography>
 
             <Chip
@@ -152,8 +167,17 @@ const ProjectDetails = () => {
         saving={sceneMutation.isPending}
         error={sceneMutation.isError ? sceneMutation.error : null}
       />
-    </Container>
-  );
-};
+      <EditSceneDialog
+       scene={selectedScene}
+       open={Boolean(selectedScene)}
+       onClose={() => setSelectedScene(null)}
+       onSave={(sceneId, data) =>
+       editSceneMutation.mutate({ sceneId, data }) }
+       saving={editSceneMutation.isPending}
+       error={ editSceneMutation.isError
+        ? editSceneMutation.error
+        : null } />
+        </Container>
+       ); };
 
 export default ProjectDetails;
