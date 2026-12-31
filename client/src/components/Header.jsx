@@ -1,21 +1,17 @@
 import { Link, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
-
-import {
-  AppBar,
-  Toolbar,
-  Typography,
-  Button,
-  Box
-} from '@mui/material';
-
+import { AppBar, Toolbar, Typography, Button, Box } from '@mui/material';
 import { useAuth } from '../contexts/AuthContext';
+import { IconButton, Tooltip } from '@mui/material';
+import LightModeIcon from '@mui/icons-material/LightMode';
+import DarkModeIcon from '@mui/icons-material/DarkMode';
+import { useStudioTheme } from '../contexts/ThemeContext';
 
 const Header = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-
   const { username, isAuthenticated, logoutUser } = useAuth();
+  const { mode, toggleTheme } = useStudioTheme();
 
   const handleLogout = () => {
     logoutUser();
@@ -41,13 +37,27 @@ const Header = () => {
             color: 'white',
             textDecoration: 'none',
             fontWeight: 'bold'
-          }}
-        >
-          Animated Character Studio
-        </Typography>
+          }} >
+        Animated Character Studio
+      </Typography>
 
-        {isAuthenticated ? (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+      {/* Light / Dark Mode button */}
+      <Tooltip title={mode === 'dark' ? 'Light Mode' : 'Dark Mode'}>
+        <IconButton
+          onClick={toggleTheme}
+          sx={{
+            color: 'white',
+            mr: 2,
+            border: '1px solid rgba(255,255,255,0.3)',
+            '&:hover': {
+              bgcolor: 'rgba(255,255,255,0.15)'
+            } }} >
+          {mode === 'dark' ? <LightModeIcon /> : <DarkModeIcon />}
+        </IconButton>
+      </Tooltip>
+
+      {isAuthenticated ? (
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
             <Typography>
               Welcome, {username}!
             </Typography>
