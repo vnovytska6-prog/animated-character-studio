@@ -13,6 +13,7 @@ import Login from './pages/Login';
 import Signup from './pages/Signup';
 import Header from './components/Header';
 import ProtectedRoute from './components/ProtectedRoute';
+import Favourites from './pages/Favourites';
 
 function ProjectsHome() {
   const {
@@ -268,6 +269,14 @@ function App() {
           element={
             <ProtectedRoute>
               <ProjectDetails />
+            </ProtectedRoute>
+          } />
+
+        <Route
+          path="/favourites"
+          element={
+            <ProtectedRoute>
+              <Favourites />
             </ProtectedRoute>
           } />
 

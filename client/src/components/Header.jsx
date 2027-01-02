@@ -42,6 +42,15 @@ const Header = () => {
       </Typography>
 
       {/* Light / Dark Mode button */}
+      {isAuthenticated && (
+      <Button
+        component={Link}
+        to="/favourites"
+        color="inherit"
+        sx={{ mr: 2, whiteSpace: 'nowrap' }} >
+        ★ My Favourites
+      </Button> )}
+      
       <Tooltip title={mode === 'dark' ? 'Light Mode' : 'Dark Mode'}>
         <IconButton
           onClick={toggleTheme}

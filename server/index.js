@@ -4,6 +4,7 @@ import 'dotenv/config';
 import projectRoutes from './routes/projectRoutes.js';
 import cors from 'cors';
 import userRoutes from './routes/userRoutes.js';
+import favouriteRoutes from './routes/favouriteRoutes.js';
 
 const app = express();
 const PORT = 8080;
@@ -14,6 +15,7 @@ app.use(cors({
 app.use(express.json());
 app.use('/api/users', userRoutes);
 app.use('/api/projects', projectRoutes);
+app.use('/api/favourites', favouriteRoutes);
 
 app.get('/', (req, res) => {
   res.json({

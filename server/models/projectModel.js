@@ -14,7 +14,7 @@ const sceneSchema = new mongoose.Schema({
   status: {
   type: String,
   enum: ['planned', 'ready'],
-  default: 'planning'
+  default: 'planned'
 },
   videoUrl: String,
   characters: [characterSchema]
@@ -36,7 +36,11 @@ const projectSchema = new mongoose.Schema({
   }
 },
   description: String,
-  status: String,
+  status: {
+    type: String,
+    enum: ['planning', 'in progress', 'completed'],
+    default: 'planning'
+  },
   videoUrl: String,
   scenes: [sceneSchema]
 });

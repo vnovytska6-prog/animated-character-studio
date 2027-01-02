@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router';
 import { AuthProvider } from './contexts/AuthContext';
 import { StudioThemeProvider } from './contexts/ThemeContext';
+import { FavouritesProvider } from './contexts/FavouritesContext';
 
 const queryClient = new QueryClient();
 
@@ -15,7 +16,9 @@ createRoot(document.getElementById('root')).render(
   <BrowserRouter>
   <StudioThemeProvider>
   <AuthProvider>
+  <FavouritesProvider>
   <App />
+  </FavouritesProvider>
   </AuthProvider>
   </StudioThemeProvider>
   </BrowserRouter>

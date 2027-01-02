@@ -1,6 +1,7 @@
 import { Paper, Typography, Chip, Stack, Box, Button } from '@mui/material';
 import { Link } from 'react-router';
 import { useTheme } from '@mui/material/styles';
+import { useFavourites } from '../contexts/FavouritesContext';
 
 const statusColors = {
   planning: 'default',
@@ -11,7 +12,14 @@ const statusColors = {
 const ProjectCard = ({ project, onDelete, deleting, onEdit }) => {
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
+  const {
+    favourites,
+    addToFavourites,
+    removeFromFavourites,
+    isSaving
+  } = useFavourites();
 
+  const isFavourite = favourites.includes(project._id);
   return (
     <Paper
       elevation={0}
@@ -40,6 +48,23 @@ const ProjectCard = ({ project, onDelete, deleting, onEdit }) => {
       }}
     >
       <Stack spacing={2} alignItems="center">
+        <Button
+         size="small"
+         variant="text"
+         disabled={isSaving}
+         aria-label={isFavourite ? 'Remove from favourites' : 'Add to favourites'}
+         onClick={() => {
+          if (isFavourite) {
+          removeFromFavourites(project._id);
+          } else { addToFavourites(project._id);
+          } }}
+         sx={{
+         color: isFavourite ? 'warning.main' : 'text.secondary',
+         fontWeight: 'bold', '&:hover': {
+         bgcolor: 'action.hover'
+          } }} >
+        {isFavourite ? '★ Saved' : '☆ Add to Favourites'}
+        </Button>
         <Typography
           variant="h6"
           component={Link}
