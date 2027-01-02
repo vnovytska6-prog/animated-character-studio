@@ -71,8 +71,3 @@ The frontend communicates with the Express API, and JWT authentication is used t
 ## Testing
 
 I tested the application in the browser and used Postman to check the API endpoints. I also tested the light and dark themes, project management and Favourites functionality.
-
-## Coursework
-
-This application was developed for the Web App Development 2 assignment at SETU.
-
