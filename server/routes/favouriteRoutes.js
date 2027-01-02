@@ -8,7 +8,6 @@ const router = express.Router();
 // All favourite routes require login
 router.use(authMiddleware);
 
-// GET favourites belonging to loggedin user
 router.get('/', async (req, res) => {
   try {
     const list = await FavouriteList.findOne({
@@ -23,7 +22,7 @@ router.get('/', async (req, res) => {
   }
 });
 
-// POST - Add project to favourites
+// Add project to favourites
 router.post('/', async (req, res) => {
   try {
     const projectId = Number(req.body.projectId);
@@ -59,7 +58,7 @@ router.post('/', async (req, res) => {
   }
 });
 
-// PUT - Update favourite projects list
+// Update favourite projects list
 router.put('/', async (req, res) => {
   try {
     const projects = req.body.projects;
