@@ -40,7 +40,6 @@ export const addFavourite = async (projectId) => {
   return result;
 };
 
-// DELETE - Remove a project from favourites
 export const removeFavourite = async (projectId) => {
   const response = await authFetch(`${API_URL}/${projectId}`, {
     method: 'DELETE'
@@ -55,7 +54,6 @@ export const removeFavourite = async (projectId) => {
   return result;
 };
 
-// PUT - Update the entire favourites list
 export const updateFavourites = async (projects) => {
   const response = await authFetch(API_URL, {
     method: 'PUT',
