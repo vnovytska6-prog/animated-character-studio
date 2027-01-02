@@ -48,6 +48,7 @@ const ProjectCard = ({ project, onDelete, deleting, onEdit }) => {
       }}
     >
       <Stack spacing={2} alignItems="center">
+        
         <Button
          size="small"
          variant="text"
@@ -65,6 +66,7 @@ const ProjectCard = ({ project, onDelete, deleting, onEdit }) => {
           } }} >
         {isFavourite ? '★ Saved' : '☆ Add to Favourites'}
         </Button>
+
         <Typography
           variant="h6"
           component={Link}
